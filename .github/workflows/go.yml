@@ -30,7 +30,7 @@ jobs:
           go-version: ${{env.GO_VERSION}}
 
       - name: Build
-        run: go build
+        run: make build server
 
   lint:
     runs-on: ubuntu-latest
@@ -58,7 +58,7 @@ jobs:
           go-version: ${{env.GO_VERSION}}
 
       - name: Test
-        run: go test ./... -coverprofile=./cover.out -covermode=atomic -coverpkg=./...
+        run: make test-coverage server
 
       - name: Validate Coverage
         uses: vladopajic/go-test-coverage@v2
