@@ -44,6 +44,7 @@ jobs:
         uses: golangci/golangci-lint-action@v6
         with:
           version: ${{env.GO_LINT_VERSION}}
+          working-directory: server
 
   test:
     runs-on: ubuntu-latest
