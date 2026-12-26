@@ -15,7 +15,7 @@ LDFLAGS     := -s -w \
 GOFLAGS     ?=
 FUZZ_TIME   ?= 30s
 
-.PHONY: all build run test test-race test-integration test-coverage vet lint fmt check clean
+.PHONY: all build run fmt lint check clean
 
 all: check build
 
@@ -23,25 +23,6 @@ all: check build
 build:
 	@mkdir -p $(BUILD_DIR)
 	CGO_ENABLED=0 go build $(GOFLAGS) -ldflags "$(LDFLAGS)" -o $(BUILD_DIR)/$(BINARY_NAME) $(PKG_MAIN)
-
-## Run the server locally with default/dev flags
-run:
-	go run $(PKG_MAIN) -config ./deploy/config.example.toml
-
-## Fast unit tests (matching the package-local *_test.go layout)
-test:
-	go test -v ./internal/...
-
-test-coverage:
-	go test -v ./internal/... -coverprofile=./cover.out -covermode=atomic -coverpkg=./...
-
-## Race-detector suite for engine, channel, and netio concurrency
-test-race:
-	go test -race -count=1 ./internal/...
-
-## Integration tests against real TCP/TLS framing
-test-integration:
-	go test -race -v -tags=integration ./test/integration/...
 
 ## Static checks and formatting verification
 fmt:
@@ -51,11 +32,7 @@ vet:
 	go vet ./...
 
 lint:
-	@if command -v golangci-lint >/dev/null 2>&1; then \
-		golangci-lint run ./...; \
-	else \
-		echo "golangci-lint not installed; skipping"; \
-	fi
+	golangci-lint run ./...
 
 check: vet lint
 	@test -z "$$(gofmt -l .)" || { echo "Run 'make fmt' first"; gofmt -l .; exit 1; }
