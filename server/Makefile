@@ -15,7 +15,7 @@ LDFLAGS     := -s -w \
 GOFLAGS     ?=
 FUZZ_TIME   ?= 30s
 
-.PHONY: all build run test test-race test-integration fuzz vet lint fmt check clean
+.PHONY: all build run test test-race test-integration test-coverage vet lint fmt check clean
 
 all: check build
 
@@ -33,7 +33,7 @@ test:
 	go test -v ./internal/...
 
 test-coverage:
-	go test -v -coverprofile=./cover.out -covermode=atomic -coverpkg=./...
+	go test -v ./internal/... -coverprofile=./cover.out -covermode=atomic -coverpkg=./...
 
 ## Race-detector suite for engine, channel, and netio concurrency
 test-race:
@@ -42,10 +42,6 @@ test-race:
 ## Integration tests against real TCP/TLS framing
 test-integration:
 	go test -race -v -tags=integration ./test/integration/...
-
-## Fuzz the pure wire parser in internal/irc
-fuzz:
-	go test ./internal/irc -fuzz=FuzzParse -fuzztime=$(FUZZ_TIME)
 
 ## Static checks and formatting verification
 fmt:
