@@ -39,39 +39,6 @@ A Go-based Internet Relay Chat (IRC)-style server that uses **gRPC bidirectional
 - Use bounded per-client outbound queues so a slow client cannot cause unbounded memory growth.
 - Log connection, registration, membership, and error events without logging message contents by default.
 
-## Architecture
-
-```text
-                    gRPC over HTTP/2
-       +------------------------------------------+
-       |                                          |
-+--------------+                           +--------------+
-| IRC Client A |<==== bidirectional stream ====>|              |
-+--------------+                           |              |
-                                           |  gRPC Server |
-+--------------+                           |              |
-| IRC Client B |<==== bidirectional stream ====>|              |
-+--------------+                           +------+-------+
-```
-
-Each client maintains a long-lived bidirectional stream. The client sends requests on that stream; the server reads them, applies the relevant operation, and sends responses or events back on the same stream.
-
-The server should not let multiple goroutines write concurrently to the same gRPC stream. A typical implementation uses one receive loop and one send loop per connection, with a channel or queue between the application logic and the send loop.
-
-## Protocol shape
-
-The service can expose one bidirectional RPC:
-
-```protobuf
-service IRCService {
-  rpc Connect(stream ClientMessage) returns (stream ServerMessage);
-}
-```
-
-The message types should use `oneof` fields to represent commands and events, rather than encoding every operation as an unstructured string. For example, client messages can include registration, join, part, channel message, and private message requests. Server messages can include registration success, message delivery, user join/part notifications, and structured errors.
-
-The `.proto` file is the source of truth for the wire contract. Generated Go code should be committed or generated as part of the build, according to the project's chosen workflow.
-
 ## Requirements
 
 Install the following tools:
@@ -202,8 +169,6 @@ go test -race ./...
 ## Scope and non-goals
 
 The initial server is an IRC-inspired chat service using a gRPC API. It is **not automatically compatible with existing IRC clients**: traditional IRC clients expect the IRC text protocol over TCP (usually with TLS), not this Protocol Buffers service. Supporting standard IRC clients would require an additional IRC-protocol listener or gateway that translates between IRC commands and the internal server operations.
-
-A browser client also cannot generally use native gRPC directly; it would need gRPC-Web with a compatible proxy or a separate WebSocket gateway.
 
 ## Future enhancements
 
